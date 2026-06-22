@@ -1,0 +1,23 @@
+# surcouche prod, a utiliser avec :
+# docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# differences avec le compose de dev :
+# - on n'expose pas le port 80 directement, on passe par un reverse proxy en amont
+#   (genre Caddy avec letsencrypt sur l'hote)
+# - restart always au lieu de unless-stopped
+# - le schema.sql n'est plus monte (la base est censee etre deja la)
+
+services:
+  proxy:
+    ports: !reset []
+    expose:
+      - "80"
+    restart: always
+
+  back:
+    restart: always
+
+  bdd:
+    volumes:
+      - caisse_volume:/var/lib/mysql
+    restart: always

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Borne Wakdo : commande sur place ou à emporter en libre-service.">
+    <meta name="theme-color" content="#b34a2c">
+    <meta property="og:title" content="Wakdo — borne de commande">
+    <meta property="og:description" content="Passe ta commande Wakdo en quelques touches : sur place ou à emporter.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="data/favicon.svg">
+    <title>Wakdo — borne</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="entree" id="entree" role="region" aria-label="Choix du service">
+        <div class="entree-bloc">
+            <p class="entree-marque">Wakdo</p>
+            <h1>Pour commencer, c'est par ici</h1>
+            <div class="entree-choix">
+                <button class="entree-bouton" onclick="lancer('sur_place')" aria-label="Commander sur place">
+                    <span class="entree-pic" aria-hidden="true">🍽️</span>
+                    <span>Sur place</span>
+                </button>
+                <button class="entree-bouton" onclick="lancer('emporter')" aria-label="Commander à emporter">
+                    <span class="entree-pic" aria-hidden="true">🥡</span>
+                    <span>À emporter</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="barre" id="barre" hidden>
+        <span class="barre-marque">Wakdo</span>
+        <button class="barre-panier" onclick="ouvrirTiroir()" aria-label="Ouvrir le plateau">
+            Mon plateau <span class="barre-compte" id="compte" aria-live="polite" aria-label="articles dans le plateau">0</span>
+        </button>
+    </header>
+
+    <nav class="rubriques" id="rubriques" hidden aria-label="Rubriques de la carte"></nav>
+
+    <main class="vitrine" id="vitrine" hidden>
+        <h2 class="vitrine-titre" id="vitrineTitre">Menus</h2>
+        <div class="grille" id="grille"></div>
+    </main>
+
+    <aside class="tiroir" id="tiroir" hidden aria-label="Plateau de commande">
+        <div class="tiroir-tete">
+            <h2>Mon plateau</h2>
+            <button onclick="fermerTiroir()" class="tiroir-fermer" aria-label="Fermer le plateau">×</button>
+        </div>
+        <ul class="tiroir-liste" id="tiroirListe"></ul>
+        <p class="tiroir-total">Total : <span id="tiroirTotal">0.00</span> €</p>
+        <button class="tiroir-valider" onclick="ouvrirValidation()">Valider le plateau</button>
+    </aside>
+
+    <div class="volet-fond" id="voletCompose" hidden role="dialog" aria-modal="true" aria-labelledby="composeTitre">
+        <div class="volet">
+            <button class="volet-fermer" onclick="fermerCompose()" aria-label="Fermer la composition">×</button>
+            <h2 id="composeTitre">Composer</h2>
+            <div id="composeCorps"></div>
+            <button class="volet-ok" onclick="validerCompose()">Ajouter au plateau</button>
+        </div>
+    </div>
+
+    <div class="volet-fond" id="voletValidation" hidden role="dialog" aria-modal="true" aria-labelledby="titreValidation">
+        <div class="volet">
+            <button class="volet-fermer" onclick="fermerValidation()" aria-label="Fermer la validation">×</button>
+            <h2 id="titreValidation">Dernière étape</h2>
+            <label for="champNumero">
+                <span class="aide-lecteur">Numéro de retrait, entre 1 et 999</span>
+                <span aria-hidden="true">Saisis le numéro qui te servira à récupérer ta commande.</span>
+            </label>
+            <input type="number" id="champNumero" min="1" max="999" placeholder="ex : 57" required aria-describedby="alerteNumero" inputmode="numeric">
+            <p class="alerte" id="alerteNumero" role="alert" aria-live="assertive" hidden>Numéro attendu entre 1 et 999.</p>
+            <button class="volet-ok" onclick="envoyerCommande()">Envoyer la commande</button>
+        </div>
+    </div>
+
+    <div class="volet-fond" id="voletTicket" hidden role="dialog" aria-modal="true" aria-labelledby="titreTicket">
+        <div class="recu">
+            <p class="recu-marque">Wakdo</p>
+            <p class="recu-libelle" id="titreTicket">Numéro de commande</p>
+            <p class="recu-numero" id="recuNumero" aria-live="polite">—</p>
+            <p class="recu-mode" id="recuMode"></p>
+            <ul class="recu-detail" id="recuDetail"></ul>
+            <p class="recu-total" id="recuTotal"></p>
+            <p class="recu-attente" id="recuAttente"></p>
+            <button class="volet-ok" onclick="recommencer()">Nouvelle commande</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

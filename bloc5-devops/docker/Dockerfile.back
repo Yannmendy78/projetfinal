@@ -1,0 +1,22 @@
+# back-office PHP (bloc 2) - mendy
+# multi-stage : on prepare les sources dans un 1er etage puis on garde
+# seulement le strict necessaire dans l'image finale
+
+FROM php:8.3-fpm-alpine AS prep
+WORKDIR /src
+COPY bloc2-backend/ /src/
+# on retire le schema.sql qui sert seulement a init la bdd
+RUN rm -f /src/schema.sql
+
+FROM php:8.3-fpm-alpine
+RUN docker-php-ext-install pdo pdo_mysql opcache
+
+# user non-root
+RUN addgroup -g 3600 caissier && adduser -D -H -u 3600 -G caissier caissier
+
+WORKDIR /var/www/back
+COPY --chown=caissier:caissier --from=prep /src/ /var/www/back/
+
+USER caissier
+EXPOSE 9000
+CMD ["php-fpm"]

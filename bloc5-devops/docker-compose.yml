@@ -1,0 +1,63 @@
+services:
+  proxy:
+    build:
+      context: ..
+      dockerfile: bloc5-devops/docker/Dockerfile.proxy
+    image: mendy-wakdo/proxy
+    container_name: caisse_proxy
+    ports:
+      - "80:80"
+    depends_on:
+      back:
+        condition: service_started
+      bdd:
+        condition: service_healthy
+    networks:
+      - caisse_net
+    restart: unless-stopped
+
+  back:
+    build:
+      context: ..
+      dockerfile: bloc5-devops/docker/Dockerfile.back
+    image: mendy-wakdo/back
+    container_name: caisse_back
+    environment:
+      DB_HOTE: bdd
+      DB_BASE: ${DB_BASE:?la base est obligatoire}
+      DB_USER: ${DB_USER:?l user est obligatoire}
+      DB_CLE: ${DB_CLE:?le mdp est obligatoire}
+    depends_on:
+      bdd:
+        condition: service_healthy
+    networks:
+      - caisse_net
+    restart: unless-stopped
+
+  bdd:
+    image: mysql:8.0
+    container_name: caisse_bdd
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT:?root requis}
+      MYSQL_DATABASE: ${DB_BASE:?base requise}
+      MYSQL_USER: ${DB_USER:?user requis}
+      MYSQL_PASSWORD: ${DB_CLE:?mdp requis}
+    volumes:
+      - caisse_volume:/var/lib/mysql
+      - ../bloc2-backend/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - caisse_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  caisse_volume:
+
+networks:
+  caisse_net:
+    driver: bridge

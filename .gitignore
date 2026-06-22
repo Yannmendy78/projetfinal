@@ -1,0 +1,21 @@
+# secrets (jamais commit)
+.env
+bloc5-devops/.env
+
+# php / composer
+vendor/
+composer.lock
+
+# node (au cas ou)
+node_modules/
+
+# logs et tmp
+*.log
+/tmp/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp

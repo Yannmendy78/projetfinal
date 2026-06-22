@@ -1,0 +1,90 @@
+name: CI Wakdo
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+# 3 jobs : audit -> empaqueter -> publier
+# pas de job rollback (trop complique pour ma 1ere CI)
+
+jobs:
+
+  audit:
+    name: Syntaxe PHP + chargement schema
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wakdo_caisse
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -uroot -proot"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_mysql
+      - name: Lint PHP du bloc 2
+        run: find bloc2-backend -name "*.php" -print0 | xargs -0 -n1 php -l
+      - name: Verifier presence du front
+        run: test -f bloc1-frontend/index.html
+      - name: Attendre MySQL
+        run: |
+          for i in $(seq 1 20); do
+            mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot && break
+            sleep 2
+          done
+      - name: Charger le schema
+        run: mysql -h 127.0.0.1 -P 3306 -uroot -proot wakdo_caisse < bloc2-backend/schema.sql
+      - name: Verifier les 4 tables principales
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot wakdo_caisse -e "SHOW TABLES;" | tee /tmp/t.txt
+          grep -q salarie /tmp/t.txt
+          grep -q repas /tmp/t.txt
+          grep -q demande /tmp/t.txt
+      - name: Verifier les 3 comptes seed
+        run: |
+          n=$(mysql -h 127.0.0.1 -P 3306 -uroot -proot wakdo_caisse -N -e "SELECT COUNT(*) FROM salarie;")
+          test "$n" = "3"
+
+  empaqueter:
+    name: Build des images Docker
+    runs-on: ubuntu-latest
+    needs: audit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Compose build
+        working-directory: bloc5-devops
+        env:
+          DB_ROOT: ci-root
+          DB_BASE: wakdo_caisse
+          DB_USER: ci-user
+          DB_CLE: ci-mdp
+        run: docker compose build
+
+  publier:
+    name: Marquer la release (tag v*)
+    runs-on: ubuntu-latest
+    needs: empaqueter
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sauver le SHA de la release
+        run: echo "${{ github.sha }}" > release.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-sha
+          path: release.txt
+      # TODO : ajouter ici un vrai job SSH quand j'aurai un serveur de prod

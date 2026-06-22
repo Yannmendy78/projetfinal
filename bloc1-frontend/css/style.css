@@ -1,0 +1,265 @@
+/* Borne Wakdo - Mendy
+   Palette : brique (#a8431f) + sable (#d9b382) + crème (#f6efe3) + charbon (#2a2320)
+   Police  : Lexend
+   Mise en page : barre haut + rubriques en pastilles + grille + tiroir latéral droit */
+
+:root {
+    --brique: #a8431f;
+    --brique-fonce: #82331581;
+    --sable: #d9b382;
+    --creme: #f6efe3;
+    --charbon: #2a2320;
+    --gris: #8c8278;
+    --blanc: #fffdf9;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+[hidden] { display: none !important; }
+
+body {
+    font-family: 'Lexend', system-ui, sans-serif;
+    background: var(--creme);
+    color: var(--charbon);
+    min-height: 100vh;
+}
+
+/* entree */
+.entree {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(150deg, var(--brique) 0%, #7a2f12 100%);
+    display: grid;
+    place-items: center;
+    z-index: 40;
+}
+.entree-bloc { text-align: center; color: var(--creme); padding: 2rem; }
+.entree-marque { font-size: 1.6rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+.entree-bloc h1 { font-size: 2rem; font-weight: 600; margin: 1rem 0 2.5rem; }
+.entree-choix { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+.entree-bouton {
+    background: var(--creme);
+    color: var(--brique);
+    border: 0;
+    border-radius: 16px;
+    padding: 2rem 2.6rem;
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    min-width: 180px;
+    transition: transform .15s;
+}
+.entree-bouton:hover { transform: translateY(-4px); }
+.entree-pic { font-size: 2.4rem; }
+
+/* barre */
+.barre {
+    position: sticky;
+    top: 0;
+    background: var(--charbon);
+    color: var(--creme);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    z-index: 20;
+}
+.barre-marque { font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.barre-panier {
+    background: var(--brique);
+    color: var(--creme);
+    border: 0;
+    border-radius: 30px;
+    padding: .6rem 1.3rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.barre-compte {
+    background: var(--sable);
+    color: var(--charbon);
+    border-radius: 50%;
+    padding: .1rem .55rem;
+    margin-left: .4rem;
+    font-weight: 700;
+}
+
+/* rubriques */
+.rubriques {
+    display: flex;
+    gap: .6rem;
+    overflow-x: auto;
+    padding: 1rem 1.5rem;
+    background: var(--blanc);
+    border-bottom: 2px solid var(--sable);
+}
+.rubrique {
+    flex: 0 0 auto;
+    background: transparent;
+    border: 2px solid var(--sable);
+    border-radius: 30px;
+    padding: .5rem 1.1rem;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--charbon);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+.rubrique.active { background: var(--brique); color: var(--creme); border-color: var(--brique); }
+.rubrique img { width: 24px; height: 24px; object-fit: contain; }
+
+/* grille */
+.vitrine { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+.vitrine-titre { font-size: 1.6rem; margin-bottom: 1.2rem; color: var(--brique); }
+.grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.2rem;
+}
+.carte {
+    background: var(--blanc);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(42, 35, 32, .08);
+    display: flex;
+    flex-direction: column;
+}
+.carte-visuel { background: var(--creme); aspect-ratio: 1 / 1; display: grid; place-items: center; }
+.carte-visuel img { width: 80%; height: 80%; object-fit: contain; }
+.carte-corps { padding: 1rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+.carte-nom { font-weight: 600; }
+.carte-prix { color: var(--brique); font-weight: 700; }
+.carte-bouton {
+    margin-top: auto;
+    background: var(--brique);
+    color: var(--creme);
+    border: 0;
+    border-radius: 10px;
+    padding: .6rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.carte-bouton:hover { background: #8a3717; }
+
+/* tiroir */
+.tiroir {
+    position: fixed;
+    top: 0; right: 0;
+    width: min(380px, 90vw);
+    height: 100vh;
+    background: var(--blanc);
+    box-shadow: -6px 0 24px rgba(0,0,0,.18);
+    padding: 1.5rem;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+}
+.tiroir-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.tiroir-fermer, .volet-fermer { background: none; border: 0; font-size: 1.8rem; cursor: pointer; color: var(--gris); }
+.tiroir-liste { list-style: none; flex: 1; overflow-y: auto; }
+.tiroir-liste li { padding: .6rem 0; border-bottom: 1px solid var(--creme); display: flex; justify-content: space-between; gap: .5rem; }
+.tiroir-total { font-size: 1.2rem; font-weight: 700; margin: 1rem 0; text-align: right; }
+.tiroir-valider, .volet-ok {
+    background: var(--brique);
+    color: var(--creme);
+    border: 0;
+    border-radius: 10px;
+    padding: .9rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+}
+
+/* volets */
+.volet-fond {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 35, 32, .55);
+    display: grid;
+    place-items: center;
+    z-index: 50;
+    padding: 1rem;
+}
+.volet, .recu {
+    background: var(--blanc);
+    border-radius: 16px;
+    padding: 1.8rem;
+    width: min(560px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+}
+.volet h2 { color: var(--brique); margin-bottom: 1rem; }
+.volet-fermer { position: absolute; top: 1rem; right: 1.2rem; }
+.compose-groupe { margin-bottom: 1.2rem; }
+.compose-groupe h3 { font-size: 1rem; margin-bottom: .5rem; }
+.compose-opt {
+    display: inline-block;
+    border: 2px solid var(--sable);
+    border-radius: 24px;
+    padding: .4rem .9rem;
+    margin: .2rem;
+    cursor: pointer;
+    font-size: .9rem;
+}
+.compose-opt.choisi { background: var(--brique); color: var(--creme); border-color: var(--brique); }
+#champNumero { width: 100%; padding: .7rem; border: 2px solid var(--sable); border-radius: 10px; font-family: inherit; font-size: 1.1rem; margin: .8rem 0; }
+.alerte { color: var(--brique); font-weight: 600; }
+
+/* recu */
+.recu { text-align: center; }
+.recu-marque { font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--brique); }
+.recu-libelle { color: var(--gris); margin-top: 1rem; }
+.recu-numero { font-size: 3.5rem; font-weight: 700; color: var(--brique); }
+.recu-detail { list-style: none; background: var(--creme); border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+.recu-total { font-weight: 700; font-size: 1.2rem; }
+.recu-attente { color: var(--gris); margin: .6rem 0 1.2rem; }
+
+/* Champ en erreur : contour rouge pour signaler une saisie hors bornes */
+.saisie-invalide { outline: 2px solid #b34a2c; outline-offset: 2px; }
+
+/* Label masqué visuellement mais lisible par lecteur d'écran */
+.aide-lecteur {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    white-space: nowrap; border: 0;
+}
+
+/* Tablette / petit ordinateur : grille de la carte plus compacte */
+@media (max-width: 900px) {
+    .grille { grid-template-columns: repeat(2, 1fr); }
+    .tiroir { width: 320px; }
+    .barre { padding: .8rem 1rem; }
+}
+
+/* Mobile : tout en colonne, navigation en haut */
+@media (max-width: 600px) {
+    .entree-choix { flex-direction: column; }
+    .vitrine-titre { font-size: 1.3rem; }
+    .grille { grid-template-columns: 1fr; }
+    .tiroir { width: 100vw; }
+    .rubriques { padding: .5rem; gap: .4rem; }
+    .rubriques-item { font-size: .85rem; padding: .4rem .7rem; }
+}
+
+/* Impression du recu : pas de couleurs vives, juste l'essentiel lisible */
+@media print {
+    body { background: #ffffff; color: #000000; font-family: serif; }
+    .entree, .barre, .rubriques, .vitrine, .tiroir, .volet-fond:not(#voletTicket) { display: none !important; }
+    #voletTicket { position: static; background: none; }
+    .recu { box-shadow: none; border: 1px dashed #000000; }
+    .recu-numero { color: #000000; }
+    .volet-ok, .volet-fermer { display: none; }
+}
